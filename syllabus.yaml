@@ -1,95 +1,179 @@
 track: linux-principal
+version: 2
 level_from: senior
 level_to: principal
 duration_weeks: 24
 weekly_hours: 6
-spine: "Systems Performance (Gregg), 2nd ed."
+spine: [systems-performance-2e]
 exit_criteria:
   - Diagnose an unseen performance or reliability fault on a live host in under 45 minutes, narrating hypotheses and evidence
   - Explain the kernel mechanism behind every symptom, not just the fix
   - Publish 8+ root-cause write-ups in this repo
+
+books:
+  - id: systems-performance-2e
+    title: "Systems Performance"
+    subtitle: "Enterprise and the Cloud"
+    authors: ["Brendan Gregg"]
+    edition: 2
+    year: 2020
+    publisher: "Pearson (Addison-Wesley)"
+    isbn13: "9780136820154"
+    free_url: null
+    verified: true
+  - id: tlpi
+    title: "The Linux Programming Interface"
+    subtitle: "A Linux and UNIX System Programming Handbook"
+    authors: ["Michael Kerrisk"]
+    edition: 1
+    year: 2010
+    publisher: "No Starch Press"
+    isbn13: "9781593272203"
+    free_url: null
+    verified: true
+  - id: ostep
+    title: "Operating Systems: Three Easy Pieces"
+    authors: ["Remzi H. Arpaci-Dusseau", "Andrea C. Arpaci-Dusseau"]
+    edition: "online v1.10; print v1.00"
+    year: 2018
+    publisher: "Arpaci-Dusseau Books"
+    isbn13: "9781985086593"
+    free_url: "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+    verified: true
+
+resources:
+  - {id: gregg-site, type: site, title: "Brendan Gregg's website", authors: ["Brendan Gregg"], url: "https://www.brendangregg.com", verified: false}
+  - {id: kernel-docs, type: docs, title: "The Linux kernel documentation", authors: ["kernel.org"], url: "https://docs.kernel.org", verified: false}
+  - {id: man7, type: docs, title: "Linux man-pages online", authors: ["Michael Kerrisk"], url: "https://man7.org/linux/man-pages/", verified: false}
+  - {id: lwn, type: site, title: "LWN.net kernel coverage", authors: ["LWN.net"], url: "https://lwn.net", verified: false}
+  - {id: linux-insides, type: repo, title: "Linux Inside", authors: ["0xAX"], url: "https://github.com/0xAX/linux-insides", verified: false}
+  - {id: nccl-docs, type: docs, title: "NVIDIA NCCL user guide", authors: ["NVIDIA"], url: "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/", verified: false}
+  - {id: nccl-tests, type: repo, title: "nccl-tests", authors: ["NVIDIA"], url: "https://github.com/NVIDIA/nccl-tests", verified: false}
+  - {id: dcgm-docs, type: docs, title: "NVIDIA DCGM documentation", authors: ["NVIDIA"], url: "https://docs.nvidia.com/datacenter/dcgm/latest/", verified: false}
+
+# read entries reference ids above. Chapter numbers are only given where checked against the book's table of contents.
+# Systems Performance 2e: 1 Introduction, 2 Methodologies, 3 Operating Systems, 4 Observability Tools, 5 Applications,
+#   6 CPUs, 7 Memory, 8 File Systems, 9 Disks, 10 Network, 11 Cloud Computing, 12 Benchmarking, 13 perf, 14 Ftrace, 15 BPF, 16 Case Study
 modules:
   - id: L01
     title: Methodology and tooling
     weeks: 2
     outcomes: [Apply USE method and drill-down analysis, Build a repeatable host baseline]
-    read: ["Systems Performance ch 1-4"]
+    read:
+      - {ref: systems-performance-2e, chapters: [1, 2, 3, 4]}
+      - {ref: gregg-site, topics: ["USE method", "Linux performance tools diagram"]}
     labs:
       - {id: L01-1, task: "Baseline a host with perf, vmstat, iostat, sar, bpftrace one-liners; save results", requires: host}
     deliverable: "baseline.md plus a collection script"
+    status: todo
   - id: L02
     title: CPU and scheduler
     weeks: 3
     outcomes: [Explain scheduler classes and cgroup cpu control, Reason about NUMA and pinning, Read flame graphs fluently]
-    read: ["Systems Performance ch 6", "kernel docs: sched, cgroup-v2 cpu"]
+    read:
+      - {ref: systems-performance-2e, chapters: [6]}
+      - {ref: ostep, topics: ["CPU scheduling", "multiprocessor scheduling"]}
+      - {ref: kernel-docs, topics: ["scheduler", "cgroup-v2 cpu controller"]}
     labs:
       - {id: L02-1, task: "Reproduce CPU throttling with cgroup v2 cpu.max; fix and verify", requires: kind}
       - {id: L02-2, task: "Show NUMA remote-access penalty with and without pinning", requires: vm}
     deliverable: "RCA: noisy-neighbor CPU contention"
+    status: todo
   - id: L03
     title: Memory
     weeks: 3
     outcomes: [Explain page cache, reclaim, THP, hugepages, Interpret PSI and OOM decisions]
-    read: ["Systems Performance ch 7", "kernel docs: vm, cgroup-v2 memory"]
+    read:
+      - {ref: systems-performance-2e, chapters: [7]}
+      - {ref: ostep, topics: ["address translation", "paging", "swapping"]}
+      - {ref: kernel-docs, topics: ["admin-guide mm", "cgroup-v2 memory controller", "PSI"]}
     labs:
       - {id: L03-1, task: "Trigger a cgroup OOM kill, explain the oom log line by line", requires: kind}
       - {id: L03-2, task: "Measure THP on/off impact on a latency-sensitive workload", requires: host}
     deliverable: "RCA: memory pressure vs real leak"
+    status: todo
   - id: L04
     title: Storage and filesystems
     weeks: 3
     outcomes: [Trace the I/O path from syscall to block device, Choose and tune schedulers and filesystems, Use fio correctly]
-    read: ["Systems Performance ch 8-9"]
+    read:
+      - {ref: systems-performance-2e, chapters: [8, 9]}
+      - {ref: tlpi, chapters: [13, 14]}
+      - {ref: ostep, topics: ["persistence", "file systems"]}
     labs:
       - {id: L04-1, task: "fio matrix across block sizes and queue depths; explain the knee", requires: host}
       - {id: L04-2, task: "Compare io_uring and epoll based I/O on a small server", requires: host}
     deliverable: "storage tuning guide with measurements"
+    status: todo
   - id: L05
     title: Networking stack
     weeks: 3
     outcomes: [Tune TCP, buffers, offloads, Debug with ss, tcpdump, conntrack, Build namespace topologies by hand]
-    read: ["Systems Performance ch 10"]
+    read:
+      - {ref: systems-performance-2e, chapters: [10]}
+      - {ref: kernel-docs, topics: ["networking"]}
+      - {ref: man7, topics: ["tcp(7)", "ip(8)", "network_namespaces(7)"]}
     labs:
       - {id: L05-1, task: "Build a two-namespace topology with veth and routing, no container runtime", requires: host}
       - {id: L05-2, task: "Reproduce and fix conntrack table exhaustion", requires: host}
     deliverable: "RCA: packet loss and latency under load"
+    status: todo
   - id: L06
     title: Container internals and isolation
     weeks: 2
     outcomes: [Build a container from namespaces, cgroups, pivot_root, Explain seccomp, capabilities, AppArmor]
-    read: ["man namespaces, cgroups, seccomp"]
+    read:
+      - {ref: man7, topics: ["namespaces(7)", "cgroups(7)", "seccomp(2)", "capabilities(7)", "pivot_root(2)"]}
+      - {ref: tlpi, chapters: [6]}
     labs:
       - {id: L06-1, task: "Write a minimal container runtime in Go or bash", requires: host}
       - {id: L06-2, task: "Apply a seccomp profile to a pod; prove a blocked syscall", requires: vm}
     deliverable: "mini-runtime repo plus write-up"
+    status: todo
   - id: L07
     title: Boot, kernel, systemd
     weeks: 2
     outcomes: [Build and boot a custom kernel, Debug boot failures, Write robust systemd units]
+    read:
+      - {ref: linux-insides, topics: ["booting"]}
+      - {ref: kernel-docs, topics: ["kbuild", "admin-guide"]}
+      - {ref: lwn, topics: ["kernel index"]}
     labs:
       - {id: L07-1, task: "Custom kernel config, build, boot in a VM; diff against distro config", requires: vm}
       - {id: L07-2, task: "Break boot three ways and recover each", requires: vm}
     deliverable: "kernel build notes"
+    status: todo
   - id: L08
     title: HPC fabric and GPU node internals
     weeks: 3
     outcomes: [Explain RDMA and InfiniBand basics, Read PCIe and NUMA topology for GPU affinity, Know NCCL failure modes]
-    read: ["NCCL docs", "nvidia-smi topo docs"]
+    read:
+      - {ref: nccl-docs, topics: ["environment variables", "troubleshooting"]}
+      - {ref: nccl-tests, topics: ["performance metrics"]}
+      - {ref: dcgm-docs, topics: ["field IDs", "diagnostics"]}
     labs:
       - {id: L08-1, task: "Map topology with lstopo and nvidia-smi topo -m; predict best placement", requires: gpu}
       - {id: L08-2, task: "Run nccl-tests; interpret bandwidth vs message size", requires: gpu}
     deliverable: "node topology cheat sheet"
+    status: todo
   - id: L09
     title: Fleet reliability
     weeks: 2
     outcomes: [Detect and triage hardware faults (ECC, MCE, link flaps), Design node health checks and drain policy]
+    read:
+      - {ref: dcgm-docs, topics: ["health checks"]}
+      - {ref: kernel-docs, topics: ["RAS", "EDAC"]}
     labs:
       - {id: L09-1, task: "Write a node health-check daemon with a clear fault taxonomy", requires: host}
     deliverable: "node lifecycle runbook"
+    status: todo
   - id: L10
     title: Capstone game days
     weeks: 1
     outcomes: [Solve unseen faults under time pressure]
+    read:
+      - {ref: systems-performance-2e, chapters: [16]}
     labs:
       - {id: L10-1, task: "Partner or script injects a fault; timebox 45 min; write RCA", requires: vm}
     deliverable: "3 timed RCAs"
+    status: todo
