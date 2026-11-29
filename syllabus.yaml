@@ -1,0 +1,95 @@
+track: linux-principal
+level_from: senior
+level_to: principal
+duration_weeks: 24
+weekly_hours: 6
+spine: "Systems Performance (Gregg), 2nd ed."
+exit_criteria:
+  - Diagnose an unseen performance or reliability fault on a live host in under 45 minutes, narrating hypotheses and evidence
+  - Explain the kernel mechanism behind every symptom, not just the fix
+  - Publish 8+ root-cause write-ups in this repo
+modules:
+  - id: L01
+    title: Methodology and tooling
+    weeks: 2
+    outcomes: [Apply USE method and drill-down analysis, Build a repeatable host baseline]
+    read: ["Systems Performance ch 1-4"]
+    labs:
+      - {id: L01-1, task: "Baseline a host with perf, vmstat, iostat, sar, bpftrace one-liners; save results", requires: host}
+    deliverable: "baseline.md plus a collection script"
+  - id: L02
+    title: CPU and scheduler
+    weeks: 3
+    outcomes: [Explain scheduler classes and cgroup cpu control, Reason about NUMA and pinning, Read flame graphs fluently]
+    read: ["Systems Performance ch 6", "kernel docs: sched, cgroup-v2 cpu"]
+    labs:
+      - {id: L02-1, task: "Reproduce CPU throttling with cgroup v2 cpu.max; fix and verify", requires: kind}
+      - {id: L02-2, task: "Show NUMA remote-access penalty with and without pinning", requires: vm}
+    deliverable: "RCA: noisy-neighbor CPU contention"
+  - id: L03
+    title: Memory
+    weeks: 3
+    outcomes: [Explain page cache, reclaim, THP, hugepages, Interpret PSI and OOM decisions]
+    read: ["Systems Performance ch 7", "kernel docs: vm, cgroup-v2 memory"]
+    labs:
+      - {id: L03-1, task: "Trigger a cgroup OOM kill, explain the oom log line by line", requires: kind}
+      - {id: L03-2, task: "Measure THP on/off impact on a latency-sensitive workload", requires: host}
+    deliverable: "RCA: memory pressure vs real leak"
+  - id: L04
+    title: Storage and filesystems
+    weeks: 3
+    outcomes: [Trace the I/O path from syscall to block device, Choose and tune schedulers and filesystems, Use fio correctly]
+    read: ["Systems Performance ch 8-9"]
+    labs:
+      - {id: L04-1, task: "fio matrix across block sizes and queue depths; explain the knee", requires: host}
+      - {id: L04-2, task: "Compare io_uring and epoll based I/O on a small server", requires: host}
+    deliverable: "storage tuning guide with measurements"
+  - id: L05
+    title: Networking stack
+    weeks: 3
+    outcomes: [Tune TCP, buffers, offloads, Debug with ss, tcpdump, conntrack, Build namespace topologies by hand]
+    read: ["Systems Performance ch 10"]
+    labs:
+      - {id: L05-1, task: "Build a two-namespace topology with veth and routing, no container runtime", requires: host}
+      - {id: L05-2, task: "Reproduce and fix conntrack table exhaustion", requires: host}
+    deliverable: "RCA: packet loss and latency under load"
+  - id: L06
+    title: Container internals and isolation
+    weeks: 2
+    outcomes: [Build a container from namespaces, cgroups, pivot_root, Explain seccomp, capabilities, AppArmor]
+    read: ["man namespaces, cgroups, seccomp"]
+    labs:
+      - {id: L06-1, task: "Write a minimal container runtime in Go or bash", requires: host}
+      - {id: L06-2, task: "Apply a seccomp profile to a pod; prove a blocked syscall", requires: vm}
+    deliverable: "mini-runtime repo plus write-up"
+  - id: L07
+    title: Boot, kernel, systemd
+    weeks: 2
+    outcomes: [Build and boot a custom kernel, Debug boot failures, Write robust systemd units]
+    labs:
+      - {id: L07-1, task: "Custom kernel config, build, boot in a VM; diff against distro config", requires: vm}
+      - {id: L07-2, task: "Break boot three ways and recover each", requires: vm}
+    deliverable: "kernel build notes"
+  - id: L08
+    title: HPC fabric and GPU node internals
+    weeks: 3
+    outcomes: [Explain RDMA and InfiniBand basics, Read PCIe and NUMA topology for GPU affinity, Know NCCL failure modes]
+    read: ["NCCL docs", "nvidia-smi topo docs"]
+    labs:
+      - {id: L08-1, task: "Map topology with lstopo and nvidia-smi topo -m; predict best placement", requires: gpu}
+      - {id: L08-2, task: "Run nccl-tests; interpret bandwidth vs message size", requires: gpu}
+    deliverable: "node topology cheat sheet"
+  - id: L09
+    title: Fleet reliability
+    weeks: 2
+    outcomes: [Detect and triage hardware faults (ECC, MCE, link flaps), Design node health checks and drain policy]
+    labs:
+      - {id: L09-1, task: "Write a node health-check daemon with a clear fault taxonomy", requires: host}
+    deliverable: "node lifecycle runbook"
+  - id: L10
+    title: Capstone game days
+    weeks: 1
+    outcomes: [Solve unseen faults under time pressure]
+    labs:
+      - {id: L10-1, task: "Partner or script injects a fault; timebox 45 min; write RCA", requires: vm}
+    deliverable: "3 timed RCAs"
